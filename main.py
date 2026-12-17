@@ -92,7 +92,9 @@ def _ranked(state):
             continue
         blended = 0.6 * _ret(history, 6) + 0.4 * _ret(history, 12)
         scored.append((symbol, -0.5 * blended, _ret(history, 1)))
-    scored.sort(key=lambda item: -item[1])
+    # Deterministic tie-break by symbol so equal scores never depend on
+    # the order symbols happen to arrive in the hello message.
+    scored.sort(key=lambda item: (-item[1], item[0]))
     steady = [item for item in scored if item[2] > FREEFALL_R1]
     falling = [item for item in scored if item[2] <= FREEFALL_R1]
     return steady + falling
